@@ -179,7 +179,9 @@ class Text2Image (ComfyWorkflow):
 			batch_size = self.data['images_per_prompt']
 		)
 		
-		self.load_ksampler (model, clip, vae, latent_node.out (0), 1.0, pos, neg)
+		out = self.load_ksampler (model, clip, vae, latent_node.out (0), 1.0, pos, neg)
+		
+		self.reset_and_run (out.id)
 		
 		return ReturnImageList.consume ()
 	
@@ -413,4 +415,4 @@ class Text2Image (ComfyWorkflow):
 		# 8. Capture output image in memory
 		out = self.g.add ("ReturnImageList", images = image)
 		
-		self.reset_and_run (out.id)
+		return out

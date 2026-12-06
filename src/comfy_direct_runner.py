@@ -1,4 +1,3 @@
-import asyncio
 from concurrent.futures import ThreadPoolExecutor
 import uuid
 
@@ -42,22 +41,13 @@ class ComfyDirectRunner:
 		)
 		
 		self._thread_pool = ThreadPoolExecutor (max_workers = 1)
-		
+	
 	@torch.inference_mode ()
-	def run_graph (self, workflow: dict, output_node_ids: list[str]):
+	async def run_graph (self, workflow: dict, output_node_ids: list[str]):
 		
-		"""
-		Executes a compiled ComfyUI workflow synchronously via isolated event loop.
-		"""
-		
-		future = self._thread_pool.submit (
-			asyncio.run,
-			self.executor.execute_async (
-				workflow,
-				str (uuid.uuid4 ()),
-				extra_data = {},
-				execute_outputs = output_node_ids
-			)
+		await self.executor.execute_async (
+			workflow,
+			str (uuid.uuid4 ()),
+			extra_data = {},
+			execute_outputs = output_node_ids
 		)
-		
-		future.result ()

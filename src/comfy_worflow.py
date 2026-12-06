@@ -14,13 +14,13 @@ class ComfyWorkflow (Workflow):
 	
 	runner = ComfyDirectRunner ()
 	
-	def reset_and_run (self, output_node_id: str) -> None:
+	async def reset_and_run (self, output_node_id: str) -> None:
 		
 		"""
 		Executes the built graph via the direct runner.
 		"""
 		
-		self.runner.run_graph (self.g.nodes, [output_node_id])
+		await self.runner.run_graph (self.g.nodes, [output_node_id])
 	
 	@abstractmethod
 	def set_image_metadata (self):

@@ -3,6 +3,7 @@ FROM nvidia/cuda:12.1.1-runtime-ubuntu22.04
 # Отключаем интерактивные диалоги при установке пакетов
 ENV DEBIAN_FRONTEND=noninteractive
 ENV HF_HOME=/app/comfyui
+ENV CUDA_MODULE_LOADING=LAZY
 
 COPY src /app/src
 COPY handler.py /app/handler.py
