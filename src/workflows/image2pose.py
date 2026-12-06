@@ -35,14 +35,14 @@ class Image2Pose (ComfyWorkflow):
 		
 		detector = self.generate_local_path (
 			self.data['dwpose'].get ("bbox_detector", "yolox_l.onnx"),
-			subfolder = 'bbox_detectors'
+			subfolder = 'bbox_detectors',
 		)
 		
 		self.image_metadata['bbox_detector'] = Path (detector).stem
 		
 		estimator = self.generate_local_path (
 			self.data['dwpose'].get ("pose_estimator", "dw-ll_ucoco_384_bs5.onnx"),
-			subfolder = 'pose_estimators'
+			subfolder = 'pose_estimators',
 		)
 		
 		self.image_metadata['pose_estimator'] = Path (estimator).stem
@@ -58,7 +58,7 @@ class Image2Pose (ComfyWorkflow):
 			bbox_detector = os.path.basename (detector),
 			pose_estimator = os.path.basename (estimator),
 			scale_stick_for_xinsr_cn = "disable",
-			image = img.out (0)
+			image = img.out (0),
 		)
 		
 		# 3. Convert raw MASK (slot 1) to RGB IMAGE for mask_image

@@ -34,7 +34,7 @@ class Image2Mask (ComfyWorkflow):
 		
 		file = self.generate_local_path (
 			self.data['sam'].get ("model", "sam_vit_b_01ec64.pth"),
-			subfolder = 'sam_models'
+			subfolder = 'sam_models',
 		)
 		
 		self.image_metadata['model'] = Path (file).stem
@@ -49,7 +49,7 @@ class Image2Mask (ComfyWorkflow):
 		
 		file = self.generate_local_path (
 			self.data['sam'].get ("detector_model", "bbox/person_yolov8m-seg.pt"),
-			subfolder = 'detector_models'
+			subfolder = 'detector_models',
 		)
 		
 		self.image_metadata['detector_model'] = Path (file).stem
@@ -58,7 +58,7 @@ class Image2Mask (ComfyWorkflow):
 		# Common models: "bbox/face_yolov8m.pt", "bbox/person_yolov8m-seg.pt", "segm/deepfashion2_yolov8s-seg.pt"
 		bbox_detector = self.g.add (
 			"UltralyticsDetectorProvider",
-			model_name = os.path.basename (file)
+			model_name = os.path.basename (file),
 		)
 		
 		# 4. Run bounding box detection on the input image
@@ -70,7 +70,7 @@ class Image2Mask (ComfyWorkflow):
 			drop_size = int (self.data['sam'].get ("drop_size", 10)),
 			labels = self.data['sam'].get ("labels", "all"),
 			bbox_detector = bbox_detector.out (0),
-			image = img.out (0)
+			image = img.out (0),
 		)
 		
 		# 5. Refine segmentation with SAM and output combined binary mask
@@ -84,7 +84,7 @@ class Image2Mask (ComfyWorkflow):
 			mask_hint_use_negative = self.data['sam'].get ("mask_hint_use_negative", "False"),
 			sam_model = sam_loader.out (0),
 			segs = segs.out (0),
-			image = img.out (0)
+			image = img.out (0),
 		)
 		
 		mask_img = self.g.add ("MaskToImage", mask = sam_mask.out (0))
@@ -96,7 +96,7 @@ class Image2Mask (ComfyWorkflow):
 			segs = segs.out (0),
 			image = img.out (0),
 			alpha_mode = True,
-			min_alpha = 0.2
+			min_alpha = 0.2,
 		)
 		
 		out = self.g.add (
