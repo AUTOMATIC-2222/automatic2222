@@ -244,9 +244,6 @@ class Text2Image (ComfyWorkflow):
 		
 		pos, neg = pos_node.out (0), neg_node.out (0)
 		
-		# 4. Apply optional DWPose ControlNet conditioning
-		pos, neg = self.attach_dwpose (pos, neg, vae)
-		
 		return model, clip, vae, pos, neg
 		
 	def attach_loras (self, model, clip):
@@ -325,80 +322,6 @@ class Text2Image (ComfyWorkflow):
 			
 		else:
 			return model
-	
-	def attach_dwpose (self, pos, neg, vae):
-		
-		"""
-		Optionally extracts DWPose skeleton and applies OpenPose ControlNet.
-		"""
-		
-		# Ветка DWPose ControlNet (активируется, если в JSON передана картинка позы)
-		if "dwpose" in self.data:
-			
-			# 1. Загружаем референс позы из base64
-			pose_ref = self.g.add (
-				"LoadImageFromBase64",
-				base64_str = self.data['dwpose'].get ("image")
-			)
-			
-			detector = self.generate_local_path (
-				self.data['dwpose'].get ("bbox_detector", "yolox_l.onnx"),
-				subfolder = 'bbox_detectors'
-			)
-			
-			self.image_metadata['bbox_detector'] = Path (detector).stem
-			
-			estimator = self.generate_local_path (
-				self.data['dwpose'].get ("pose_estimator", "dw-ll_ucoco_384_bs5.onnx"),
-				subfolder = 'pose_estimators'
-			)
-			
-			self.image_metadata['pose_estimator'] = Path (estimator).stem
-			
-			# 2. Извлекаем скелет через DWPose
-			dwpose = self.g.add (
-				"DWPreprocessor",
-				detect_hand = "enable",
-				detect_body = "enable",
-				detect_face = "enable",
-				resolution = self.data["width"],
-				bbox_detector = os.path.basename (detector),
-				pose_estimator = os.path.basename (estimator),
-				scale_stick_for_xinsr_cn = self.data['dwpose'].get ("scale_stick", "disable"),
-				image = pose_ref.out (0)
-			)
-			
-			controlnet = self.generate_local_path (
-				self.data['dwpose'].get ("model", "controlnet-openpose-sdxl.safetensors"),
-				subfolder = 'controlnets'
-			)
-			
-			self.image_metadata['controlnet'] = Path (controlnet).stem
-			
-			# 3. Загружаем модель ControlNet OpenPose для SDXL / Illustrious
-			cn_loader = self.g.add (
-				"ControlNetLoader",
-				control_net_name = os.path.basename (controlnet)
-			)
-			
-			# 4. Применяем ControlNet к positive и negative кондишенингам
-			cn_apply = self.g.add (
-				"ControlNetApplyAdvanced",
-				strength = float (self.data['dwpose'].get ("strength", 0.85)),
-				start_percent = float (self.data['dwpose'].get ("start", 0.0)),
-				end_percent = float (self.data['dwpose'].get ("end", 1.0)),
-				positive = pos.out (0),
-				negative = neg.out (0),
-				control_net = cn_loader.out (0),
-				image = dwpose.out (0),
-				vae = vae
-			)
-			
-			# Перенаправляем потоки positive и negative на выход ControlNet
-			return cn_apply.out (0), cn_apply.out (1)
-			
-		else:
-			return pos, neg
 		
 	def attach_face_detailer (self, image, model, clip, vae, pos, neg) -> str:
 		

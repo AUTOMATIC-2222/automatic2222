@@ -72,6 +72,12 @@ class Core:
 		if self.config['verbose']:
 			print (mess)
 	
+	# Civit:  10000 b - 10$ = 10000 b / 5 b = 2000 / 30 = 66 g/d
+	# Runpod: 0.50$ * (15 / 60 / 60) = 0.002 = 4$
+	
+	def get_gen_price (self, hour_price, gen_time_sec):
+		return hour_price * (gen_time_sec / 60 / 60)
+	
 @contextmanager
 def suppress_stderr ():
 	
