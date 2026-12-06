@@ -55,14 +55,18 @@ jobs:
 
       # Automatic RunPod image deploy
       - name: Deploy Update to RunPod Endpoint
+        env:
+          REPO_NAME: ${{ github.repository }}
+          ENDPOINT_ID: ${{ vars.RUNPOD_ENDPOINT_ID }}
+          API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          IMAGE_SHA: ${{ steps.docker_build.outputs.digest }}
         run: |
-          
-          IMAGE_SHA="${{ steps.docker_build.outputs.digest }}"
-          FULL_IMAGE_PATH="ghcr.io/${{ github.repository }}@${IMAGE_SHA}"
+          REPO_LOWER="${REPO_NAME,,}"
+          FULL_IMAGE_PATH="ghcr.io/${REPO_LOWER}@${IMAGE_SHA}"
           
           echo "Send image to RunPod: $FULL_IMAGE_PATH"
           
-          curl -X PATCH "https://api.runpod.io/v2/serverless/t0ttoy9tufcgdy" \
-            -H "Authorization: Bearer ${{ secrets.RUNPOD_API_KEY }}" \
+          curl -X PATCH "https://api.runpod.io/v2/serverless/{RUNPOD_ENDPOINT_ID}" \
+            -H "Authorization: Bearer ${API_KEY}" \
             -H "Content-Type: application/json" \
-            -d "{\"image\": \"$FULL_IMAGE_PATH\"}"
+            -d "{\"image\": \"${FULL_IMAGE_PATH}\"}"
