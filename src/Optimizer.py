@@ -65,7 +65,7 @@ class Optimizer:
 		"""Automatically tunes ComfyUI memory and precision flags for any GPU/CPU."""
 		
 		self.available_ram ()
-	
+		
 		# Reset all manual overrides first
 		
 		args.cpu = False
@@ -111,7 +111,7 @@ class Optimizer:
 			
 			args.fp16_unet = True
 			args.fp32_vae = True  # Prevents black images on GTX 1060/1070/1080
-			
+		
 		else:
 			
 			args.force_fp16 = True
@@ -122,12 +122,19 @@ class Optimizer:
 		if total_vram_gb >= 20.0:
 			# RTX 3090, RTX 4090, A5000, A6000, A100, H100
 			args.highvram = True
+			vram_mode = "HIGH_VRAM"
 		elif total_vram_gb >= 7.5:
-			# RTX 4000 (8GB), RTX 3060 (12GB), RTX 3070/4070, T4 (16GB)
+		# RTX 4000 (8GB), RTX 3060 (12GB), RTX 3070/4070, T4 (16GB)
 			args.normalvram = True
+			vram_mode = "NORMAL_VRAM"
 		elif total_vram_gb >= 3.8:
-			# Office / budget cards: GTX 1650 (4GB), RTX 3050 (4-6GB)
+		# Office / budget cards: GTX 1650 (4GB), RTX 3050 (4-6GB)
 			args.lowvram = True
+			vram_mode = "LOW_VRAM"
 		else:
 			# Ultra-low VRAM (< 4GB, e.g., GT 1030 2GB)
 			args.novram = True
+			vram_mode = "NO_VRAM"
+		
+		self.core.verbose (f"[HardwareAutoConfig] GPU: {props.name} ({total_vram_gb:.1f} GB, CC {props.major}.{props.minor}) ")
+		self.core.verbose (f"| Mode: {vram_mode} | FP16: {args.fp16_unet}")

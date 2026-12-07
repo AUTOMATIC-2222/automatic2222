@@ -34,7 +34,7 @@ jobs:
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=raw,value=v${{ github.run_number }}
-      
+
       - name: Build and push Docker image
         id: docker_build
         uses: docker/build-push-action@v5
@@ -59,7 +59,7 @@ jobs:
           
           echo "Send image to RunPod: $FULL_IMAGE_PATH"
           
-          curl -X PATCH "https://api.runpod.io/v2/serverless/{ENDPOINT_ID}" \
+          curl -X PATCH "https://api.runpod.io/v2/serverless/${ENDPOINT_ID}" \
             -H "Authorization: Bearer ${API_KEY}" \
             -H "Content-Type: application/json" \
             -d "{\"image\": \"${FULL_IMAGE_PATH}\"}"
