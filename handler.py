@@ -8,19 +8,6 @@ sys.path.insert (0, os.path.abspath ("src/comfy_ui"))
 if "--cpu" not in sys.argv:
 	sys.argv.append ("--cpu")
 
-import comfy.cli_args
-
-comfy.cli_args.args.cpu = True
-
-# 1. Режим минимального потребления памяти (выгружает CLIP после кодирования промпта,
-#    а UNet — перед декодированием VAE, аналог enable_model_cpu_offload)
-comfy.cli_args.args.lowvram = True
-
-# 2. Заставляем UNet и текстовые энкодеры работать в bfloat16/float16 вместо тяжёлого float32
-#    (экономит ~50% оперативной памяти!)
-comfy.cli_args.args.bf16_unet = True
-comfy.cli_args.args.bf16_text_enc = True
-
 sys.path.insert (0, '/app/site-packages')
 sys.path.insert (0, '/app/src')
 

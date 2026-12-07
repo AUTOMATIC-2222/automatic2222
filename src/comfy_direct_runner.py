@@ -19,9 +19,14 @@ class ComfyDirectRunner:
 		cache_ram = 0
 		cache_ram_inactive = 0
 		
-		self.optimizer = Optimizer (core)
+		optimizer = Optimizer ()
 		
-		self.optimizer.optimize (args)
+		optimizer.optimize (args)
+		
+		core.verbose (f"[GPU CHECK] VRAM state: {mm.vram_state}, UNet dtype: {mm.unet_dtype ()}")
+		core.verbose (f'[GPU CHECK] Доступно VRAM: {optimizer.available_vram:.2f} GB. Индекс нагрузки: {self.weight_index}. Эффективный бюджет: {self.effective_budget:.2f} GB')
+		core.verbose (f"[GPU CHECK] GPU: {optimizer.props.name} ({optimizer.total_vram_gb:.1f} GB, CC {optimizer.props.major}.{optimizer.props.minor}) ")
+		core.verbose (f"[GPU CHECK] Mode: {optimizer.vram_mode} | FP16: {args.fp16_unet}")
 		
 		if not args.cache_classic and not args.cache_none and args.cache_lru <= 0:
 			
