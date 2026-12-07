@@ -11,7 +11,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -32,19 +32,19 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
-            type=raw,value=v${{ github.run_number }}
             type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=v${{ github.run_number }}
 
-      - name: Build and push Docker image
-        id: docker_build
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=registry,ref=ghcr.io/${{ env.REPO_LOWER }}:buildcache
-          cache-to: type=registry,ref=ghcr.io/${{ env.REPO_LOWER }}:buildcache,mode=max
+            - name: Build and push Docker image
+              id: docker_build
+              uses: docker/build-push-action@v5
+              with:
+                context: .
+                push: true
+                tags: ${{ steps.meta.outputs.tags }}
+                labels: ${{ steps.meta.outputs.labels }}
+                cache-from: type=registry,ref=${{ fromJSON(steps.meta.outputs.json).tags[0] }}-cache
+                cache-to: type=registry,ref=${{ fromJSON(steps.meta.outputs.json).tags[0] }}-cache,mode=max
 
       # Automatic RunPod image deploy
       - name: Deploy Update to RunPod Endpoint
