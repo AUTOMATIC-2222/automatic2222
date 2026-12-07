@@ -1,14 +1,12 @@
 from abc import ABC
-import gc
 import json
 import os
 import random
 import re
-from typing import List
 
 from PIL import PngImagePlugin
-import torch
 
+from Optimizer import Optimizer
 from core import Core
 from PIL.Image import Image
 from downloader import Downloader
@@ -22,8 +20,6 @@ class Workflow (ABC):
 	model: dict = {}
 	switches: dict = {}
 	
-	device: List[str] = []
-	
 	pipe = None
 	
 	image_metadata: dict = {}
@@ -34,27 +30,12 @@ class Workflow (ABC):
 		
 		self.core = core
 		
-		self.downloader = Downloader (self.core.config['downloader'])
-		
-		self.downloader._s3_client = self.core.s3_client
+		self.downloader = Downloader (self.core.config['downloader'], self.core.s3_client)
 		
 	def init (self, data: dict):
 		
 		self.data.update (data)
 		
-		self.device = self.core.config['device'].split (':')
-		
-		if self.device[0] == 'cuda':
-			
-			if torch.cuda.is_available ():
-				
-				self.device_id = torch.cuda.current_device ()
-				
-				self.core.verbose (f'CUDA found on device {self.device_id}')
-				
-			else:
-				raise RuntimeError ('CUDA is set but not available')
-			
 	def save_image (self, image: Image) -> str:
 		
 		self.image_metadata['software'] = 'Custom Serverless Diffusers Engine'
@@ -174,111 +155,3 @@ class Workflow (ABC):
 			prompt = self.process_prompt (prompt.replace (m[0], line, 1))
 		
 		return prompt
-	
-	# Optimization
-	
-	available_vram: float = 0
-	effective_budget: float = 0
-	weight_index: float = 0
-	device_id = -1
-	
-	def get_free_vram_gb (self) -> float:
-		
-		"""
-		Возвращает РЕАЛЬНО свободную память в данный момент, а не общую.
-		"""
-		
-		if self.device_id == -1:
-			return 0.0
-		
-		torch.cuda.empty_cache ()
-		gc.collect ()
-		
-		total_mem = torch.cuda.get_device_properties (self.device_id).total_memory
-		allocated_mem = torch.cuda.memory_allocated (self.device_id)
-		
-		return (total_mem - allocated_mem) / (1024 ** 3)
-		
-	def available_ram (self):
-		
-		# Получаем реально доступную чистую память перед генерацией
-		self.available_vram = self.get_free_vram_gb ()
-		
-		# Выбираем стратегию на основе (Доступная Память минус Нагрузка Фичей)
-		self.effective_budget = self.available_vram - (self.weight_index * 0.8)
-		
-		self.core.verbose (f'[MemManager] Доступно VRAM: {self.available_vram:.2f} GB. Индекс нагрузки: {self.weight_index}. Эффективный бюджет: {self.effective_budget:.2f} GB')
-		
-	def optimize (self):
-		
-		self.available_ram ()
-		
-		"""
-		if 'controlnet' in features_enabled:
-			self.weight_index += 3
-		if 'ip_adapter' in features_enabled:
-			self.weight_index += 2
-		if 'adetailer' in features_enabled:
-			self.weight_index += 2  # Отдельный проход инференса
-		"""
-		
-		if self.device_id > -1:
-			
-			# 1. Базовый Dtype (Пропускаем для квантованных GGUF моделей)
-			if not self.switches['gguf'] and self.pipe.dtype == torch.float32:
-				
-				# Проверяем, поддерживает ли карта bfloat16 (Ampere+ вроде RTX 30/40/50)
-				
-				if torch.cuda.is_bf16_supported ():
-					self.pipe.to (self.model['dtype'], dtype = torch.bfloat16)
-				else:
-					self.pipe.to (self.model['dtype'], dtype = torch.float16)
-				
-			# 3. Применение стратегий
-			
-			if self.effective_budget < 4.0:  # КРИТИЧЕСКИЙ РЕЖИМ (Эффективный бюджет < 4ГБ)
-				
-				self.core.verbose ('-> Активация режима жесткой экономии (Sequential Offload)')
-				
-				self.pipe.enable_sequential_cpu_offload ()
-			
-			elif 4.0 <= self.effective_budget < 8.0:  # СРЕДНИЙ РЕЖИМ (Бюджет от 4 до 8ГБ)
-				
-				self.core.verbose ('-> Активация сбалансированного режима (Model Offload + VAE Slicing)')
-				
-				self.pipe.enable_model_cpu_offload ()
-				
-				# Включаем слайсинг только для VAE (самый частый виновник OOM при апскейле)
-				
-				if hasattr (self.pipe, 'vae'):
-					
-					self.pipe.vae.enable_slicing ()
-					self.pipe.vae.enable_tiling ()  # Незаменимо для ADetailer при работе с большими лицами
-			
-			else:  # МАКСИМАЛЬНЫЙ РЕЖИМ (Бюджет > 8ГБ)
-				
-				self.core.verbose ('-> Активация режима максимальной производительности')
-				
-				self.pipe.to (self.model['dtype'])
-				
-				# Обязательно сбрасываем оффлоады, если они были включены ранее
-				if hasattr (self.pipe, 'disable_model_cpu_offload'):
-					
-					try:
-						self.pipe.disable_model_cpu_offload ()
-					except:
-						pass
-			
-			# 4. Встроенный SDPA vs XFormers
-			
-			# Если PyTorch свежий, он сам выберет лучший вариант внимания (SDPA), xFormers часто уже лишний.
-			# Но для старых карт Pascal/Turing (GTX 10xx / RTX 20xx) xFormers все еще топ.
-			
-			major, _ = torch.cuda.get_device_capability (self.device_id)
-			
-			if major < 8:  # Карты старее RTX 3000
-				
-				try:
-					self.pipe.enable_xformers_memory_efficient_attention ()
-				except Exception:
-					pass

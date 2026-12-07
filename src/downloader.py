@@ -19,6 +19,8 @@ class Downloader:
 	"""
 	
 	config: dict
+	_s3_client: S3Client
+	
 	download_callback: Optional[Callable[[int], None]]
 	
 	# Cumulative progress state variables
@@ -28,11 +30,11 @@ class Downloader:
 	chunk_size = 4 * 1024 * 1024
 	num_threads = 8
 	
-	_s3_client: S3Client
-	
-	def __init__ (self, config: dict):
-		self.config = config
+	def __init__ (self, config: dict, client: S3Client):
 		
+		self.config = config
+		self._s3_client = client
+	
 	def generate_local_path (self, source: str, **kwargs):
 		
 		"""
@@ -159,14 +161,14 @@ class Downloader:
 			if not filename:
 				
 				params = dict (parse_qsl (parsed_url.query))
-				print (params)
+				
 				disposition = params.get ('response-content-disposition', '')
 				
 				if "filename*=UTF-8''" in disposition:
 					
 					raw_name = disposition.split ("filename*=UTF-8''")[-1]
 					filename = unquote (raw_name)
-				print (filename)
+				
 				if not filename:
 					
 					# На случай если HEAD не поддерживается сервером
@@ -244,7 +246,7 @@ class Downloader:
 							raise RuntimeError (e)
 							
 					else:
-						print (final_local_path)
+						
 						self._s3_client.download_file (
 							final_local_path,
 							kwargs['subfolder'],
