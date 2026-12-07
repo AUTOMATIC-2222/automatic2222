@@ -5,9 +5,6 @@ import runpod
 
 sys.path.insert (0, os.path.abspath ("src/comfy_ui"))
 
-if "--cpu" not in sys.argv:
-	sys.argv.append ("--cpu")
-
 sys.path.insert (0, '/app/site-packages')
 sys.path.insert (0, '/app/src')
 
