@@ -33,6 +33,7 @@ class Text2Image (RunpodJob):
 			result.append ({
 				
 				'images': images,
+				'seed': self.workflow.data['seed'],
 				'date': datetime.now ().isoformat (),
 				
 			})

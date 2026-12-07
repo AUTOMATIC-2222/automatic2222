@@ -3,8 +3,7 @@ import sys
 
 import runpod
 
-sys.path.insert (0, os.path.abspath ("src/comfy_ui"))
-
+sys.path.insert (0, os.path.abspath ('src/comfy_ui'))
 sys.path.insert (0, '/app/site-packages')
 sys.path.insert (0, '/app/src')
 

@@ -63,6 +63,7 @@ class Optimizer:
 		
 		# 1. Pure CPU fallback (no CUDA and no Apple MPS)
 		if not torch.cuda.is_available () and not (hasattr (torch.backends, "mps") and torch.backends.mps.is_available ()):
+			
 			args.cpu = True
 			args.force_fp32 = True
 			args.fp32_unet = True
@@ -72,6 +73,7 @@ class Optimizer:
 		
 		# 2. Apple Silicon (MPS)
 		if hasattr (torch.backends, "mps") and torch.backends.mps.is_available () and not torch.cuda.is_available ():
+			
 			args.normalvram = True
 			args.force_fp16 = True
 			
@@ -95,15 +97,19 @@ class Optimizer:
 			args.fp16_vae = True
 		
 		# Select VRAM management strategy based on physical VRAM size
+		
+		# RTX 3090, RTX 4090, A5000, A6000, A100, H100
 		if self.total_vram_gb >= 20.0:
-			# RTX 3090, RTX 4090, A5000, A6000, A100, H100
 			args.highvram = True
-		elif self.total_vram_gb >= 7.5:
+		
 		# RTX 4000 (8GB), RTX 3060 (12GB), RTX 3070/4070, T4 (16GB)
+		elif self.total_vram_gb >= 7.5:
 			args.normalvram = True
-		elif self.total_vram_gb >= 3.8:
+		
 		# Office / budget cards: GTX 1650 (4GB), RTX 3050 (4-6GB)
+		elif self.total_vram_gb >= 3.8:
 			args.lowvram = True
+		
+		# Ultra-low VRAM (< 4GB, e.g., GT 1030 2GB)
 		else:
-			# Ultra-low VRAM (< 4GB, e.g., GT 1030 2GB)
 			args.novram = True
