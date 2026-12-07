@@ -14,7 +14,7 @@ class Text2Image (RunpodJob):
 		
 		self.workflow = text2image.Text2Image (self.core)
 		
-	def process (self, tasks: list) -> list:
+	async def process (self, tasks: list) -> list:
 		
 		result = []
 		
@@ -22,7 +22,7 @@ class Text2Image (RunpodJob):
 			
 			images = []
 			
-			for idx, image in enumerate (self.workflow.get_images (task)):
+			for image in await self.workflow.get_images (task):
 				
 				images.append ({
 					

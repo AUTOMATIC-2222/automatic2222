@@ -125,7 +125,7 @@ class Text2Image (ComfyWorkflow):
 		else:
 			raise ValueError (f'Wrong ratio {self.data["ratio"]}')
 	
-	def get_images (self, data: dict) -> list[Image]:
+	async def get_images (self, data: dict) -> list[Image]:
 		
 		self.data = {
 			
@@ -181,7 +181,7 @@ class Text2Image (ComfyWorkflow):
 		
 		out = self.load_ksampler (model, clip, vae, latent_node.out (0), 1.0, pos, neg)
 		
-		self.reset_and_run (out.id)
+		await self.reset_and_run (out.id)
 		
 		return ReturnImageList.consume ()
 	

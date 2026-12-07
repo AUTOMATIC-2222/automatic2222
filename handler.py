@@ -31,7 +31,7 @@ from jobs.image2image import Image2Image
 from jobs.image2pose import Image2Pose
 from jobs.text2image import Text2Image
 
-def handler (data) -> dict:
+async def handler (data) -> dict:
 	
 	core = Core ()
 	
@@ -82,17 +82,22 @@ def handler (data) -> dict:
 				
 				if tasks:
 					
-					job = jobs[workflow] (core)
-					
-					return { 'status': 'success', 'results': { workflow: job.process (tasks) }, }
+					return {
+						'status': 'success',
+						'results': { workflow: await jobs[workflow] (core).process (tasks), },
+					}
 				
 				else:
-					return { 'status': 'error', 'message': f'Tasks not found for workflow {workflow}', }
-			
+					
+					return {
+						'status': 'error',
+						'message': f'Tasks not found for workflow {workflow}',
+					}
+				
 			else:
 				return { 'status': 'error', 'message': f'Workflow {workflow} not found', }
 	
 	return { 'status': 'error', 'message': 'Workflows not found', }
-
+	
 if __name__ == '__main__':
 	runpod.serverless.start ({ 'handler': handler })
