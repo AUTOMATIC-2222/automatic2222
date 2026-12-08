@@ -3,35 +3,22 @@ import uuid
 
 import torch
 
-from Optimizer import Optimizer
 from comfy_ui import execution
-import comfy_ui.comfy.model_management as mm
+from comfy_ui.comfy import model_management
 from comfy_ui.comfy.cli_args import args
-from core import Core
 from dummy_server import DummyServer
 
 class ComfyDirectRunner:
-
-	optimizer: Optimizer
 	
-	def __init__ (self, core: Core):
+	def __init__ (self):
 		
 		cache_ram = 0
 		cache_ram_inactive = 0
 		
-		optimizer = Optimizer ()
-		
-		optimizer.optimize (args)
-		
-		core.verbose (f"[GPU CHECK] VRAM state: {mm.vram_state}, UNet dtype: {mm.unet_dtype ()}")
-		core.verbose (f'[GPU CHECK] Доступно VRAM: {optimizer.available_vram:.2f} GB. Индекс нагрузки: {optimizer.weight_index}. Эффективный бюджет: {optimizer.effective_budget:.2f} GB')
-		core.verbose (f"[GPU CHECK] GPU: {optimizer.props.name} ({optimizer.total_vram_gb:.1f} GB, CC {optimizer.props.major}.{optimizer.props.minor}) ")
-		core.verbose (args.highvram)
-		
 		if not args.cache_classic and not args.cache_none and args.cache_lru <= 0:
 			
-			cache_ram = min (10.0, max (2.0, mm.total_ram * 0.10 / 1024.0))
-			cache_ram_inactive = min (128.0, mm.total_ram / 1024.0)
+			cache_ram = min (10.0, max (2.0, model_management.total_ram * 0.10 / 1024.0))
+			cache_ram_inactive = min (128.0, model_management.total_ram / 1024.0)
 			
 			if len (args.cache_ram) > 0:
 				cache_ram = args.cache_ram[0]
@@ -57,6 +44,10 @@ class ComfyDirectRunner:
 	
 	@torch.inference_mode ()
 	async def run_graph (self, workflow: dict, output_node_ids: list[str]):
+		
+		"""
+		Executes a compiled ComfyUI workflow synchronously via isolated event loop.
+		"""
 		
 		await self.executor.execute_async (
 			workflow,

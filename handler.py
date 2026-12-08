@@ -3,11 +3,22 @@ import sys
 
 import runpod
 
+from Optimizer import Optimizer
+
 sys.path.insert (0, os.path.abspath ('src/comfy_ui'))
+
+import comfy.cli_args
+
+optimizer = Optimizer ()
+
+optimizer.optimize (comfy.cli_args.args)
+
 sys.path.insert (0, '/app/site-packages')
 sys.path.insert (0, '/app/src')
 
 from core import Core
+
+import comfy_ui.comfy.model_management as mm
 
 # from jobs.image2caption import Image2Caption
 from jobs.image2image import Image2Image
@@ -17,6 +28,12 @@ from jobs.text2image import Text2Image
 async def handler (data) -> dict:
 	
 	core = Core ()
+	
+	core.verbose (f"[GPU CHECK] VRAM state: {mm.vram_state}, UNet dtype: {mm.unet_dtype ()}")
+	core.verbose (f'[GPU CHECK] Доступно VRAM: {optimizer.available_vram:.2f} GB. Индекс нагрузки: {optimizer.weight_index}. Эффективный бюджет: {optimizer.effective_budget:.2f} GB')
+	
+	if optimizer.props:
+		core.verbose (f"[GPU CHECK] GPU: {optimizer.props.name} ({optimizer.total_vram_gb:.1f} GB, CC {optimizer.props.major}.{optimizer.props.minor}) ")
 	
 	data = data['input']
 	

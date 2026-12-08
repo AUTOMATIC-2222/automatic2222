@@ -91,7 +91,7 @@ class Downloader:
 						kwargs['callback'] = S3Progress (filename, file_size)
 					
 					# If present, immediately simulate completing this specific file weight allocation
-					self._update_progress (kwargs['callback'], file_size)
+					# self._update_progress (kwargs['callback'], file_size)
 					
 				elif os.path.exists (source):
 					final_local_path = source
@@ -271,7 +271,9 @@ class Downloader:
 		
 		if callback:
 			callback (self.accumulated_downloaded_bytes)
-	
+		
+		print ()
+		
 	def calculate_total_pipeline_weight (self, sources: List[str]) -> int:
 		
 		"""

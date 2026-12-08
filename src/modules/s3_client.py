@@ -185,7 +185,9 @@ class S3Client:
 		else:
 			self.s3_client.create_bucket (
 				Bucket = bucket,
-				CreateBucketConfiguration = { 'LocationConstraint': region }
+				CreateBucketConfiguration = {
+					'LocationConstraint': region,
+				}
 			)
 		
 	def download_file (self, file, bucket: str, key: str, **kwargs):
@@ -209,10 +211,10 @@ class S3Progress (object):
 	
 	def __init__ (self, filename, file_size):
 		
+		self._lock = threading.Lock ()
 		self._filename = filename
 		self._size = file_size
 		self._length = 0
-		self._lock = threading.Lock ()
 		
 	def __call__ (self, bytes_amount):
 		
@@ -220,7 +222,10 @@ class S3Progress (object):
 			
 			self._length += bytes_amount
 			
-			percentage = (self._length / self._size) * 100
+			if self._size > 0:
+				percentage = (self._length / self._size) * 100
+			else:
+				percentage = 0
 			
 			sys.stdout.write (
 				"\r%s  %s / %s  (%.2f%%)" % (
