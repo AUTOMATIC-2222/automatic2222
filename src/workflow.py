@@ -6,7 +6,7 @@ import re
 
 from PIL import PngImagePlugin
 
-from Optimizer import Optimizer
+from optimizer import Optimizer
 from core import Core
 from PIL.Image import Image
 from downloader import Downloader

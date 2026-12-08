@@ -134,21 +134,21 @@ class EMAWarmup:
 
 
 class InverseLR(optim.lr_scheduler._LRScheduler):
-    """Implements an inverse decay learning rate schedule with an optional exponential
-    warmup. When last_epoch=-1, sets initial lr as lr.
-    inv_gamma is the number of steps/epochs required for the learning rate to decay to
-    (1 / 2)**power of its original value.
-    Args:
-        optimizer (Optimizer): Wrapped optimizer.
-        inv_gamma (float): Inverse multiplicative factor of learning rate decay. Default: 1.
-        power (float): Exponential factor of learning rate decay. Default: 1.
-        warmup (float): Exponential warmup factor (0 <= warmup < 1, 0 to disable)
-            Default: 0.
-        min_lr (float): The minimum learning rate. Default: 0.
-        last_epoch (int): The index of last epoch. Default: -1.
-        verbose (bool): If ``True``, prints a message to stdout for
-            each update. Default: ``False``.
-    """
+	"""Implements an inverse decay learning rate schedule with an optional exponential
+	warmup. When last_epoch=-1, sets initial lr as lr.
+	inv_gamma is the number of steps/epochs required for the learning rate to decay to
+	(1 / 2)**power of its original value.
+	Args:
+			optimizer (optimizer): Wrapped optimizer.
+			inv_gamma (float): Inverse multiplicative factor of learning rate decay. Default: 1.
+			power (float): Exponential factor of learning rate decay. Default: 1.
+			warmup (float): Exponential warmup factor (0 <= warmup < 1, 0 to disable)
+					Default: 0.
+			min_lr (float): The minimum learning rate. Default: 0.
+			last_epoch (int): The index of last epoch. Default: -1.
+			verbose (bool): If ``True``, prints a message to stdout for
+					each update. Default: ``False``.
+	"""
 
     def __init__(self, optimizer, inv_gamma=1., power=1., warmup=0., min_lr=0.,
                  last_epoch=-1, verbose=False):
@@ -175,21 +175,21 @@ class InverseLR(optim.lr_scheduler._LRScheduler):
 
 
 class ExponentialLR(optim.lr_scheduler._LRScheduler):
-    """Implements an exponential learning rate schedule with an optional exponential
-    warmup. When last_epoch=-1, sets initial lr as lr. Decays the learning rate
-    continuously by decay (default 0.5) every num_steps steps.
-    Args:
-        optimizer (Optimizer): Wrapped optimizer.
-        num_steps (float): The number of steps to decay the learning rate by decay in.
-        decay (float): The factor by which to decay the learning rate every num_steps
-            steps. Default: 0.5.
-        warmup (float): Exponential warmup factor (0 <= warmup < 1, 0 to disable)
-            Default: 0.
-        min_lr (float): The minimum learning rate. Default: 0.
-        last_epoch (int): The index of last epoch. Default: -1.
-        verbose (bool): If ``True``, prints a message to stdout for
-            each update. Default: ``False``.
-    """
+	"""Implements an exponential learning rate schedule with an optional exponential
+	warmup. When last_epoch=-1, sets initial lr as lr. Decays the learning rate
+	continuously by decay (default 0.5) every num_steps steps.
+	Args:
+			optimizer (optimizer): Wrapped optimizer.
+			num_steps (float): The number of steps to decay the learning rate by decay in.
+			decay (float): The factor by which to decay the learning rate every num_steps
+					steps. Default: 0.5.
+			warmup (float): Exponential warmup factor (0 <= warmup < 1, 0 to disable)
+					Default: 0.
+			min_lr (float): The minimum learning rate. Default: 0.
+			last_epoch (int): The index of last epoch. Default: -1.
+			verbose (bool): If ``True``, prints a message to stdout for
+					each update. Default: ``False``.
+	"""
 
     def __init__(self, optimizer, num_steps, decay=0.5, warmup=0., min_lr=0.,
                  last_epoch=-1, verbose=False):

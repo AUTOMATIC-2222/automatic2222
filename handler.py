@@ -10,7 +10,7 @@ import comfy.cli_args
 sys.path.insert (0, '/app/site-packages')
 sys.path.insert (0, '/app/src')
 
-from Optimizer import Optimizer
+from optimizer import Optimizer
 
 optimizer = Optimizer ()
 

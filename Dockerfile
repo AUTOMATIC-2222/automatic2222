@@ -1,12 +1,12 @@
 FROM nvidia/cuda:12.1.1-runtime-ubuntu22.04
 
+# Отключаем интерактивные диалоги при установке пакетов
 ENV DEBIAN_FRONTEND=noninteractive
 ENV HF_HOME=/app/comfyui
 ENV CUDA_MODULE_LOADING=LAZY
 
 WORKDIR /app
 
-# 1. Установка системных пакетов и Python
 RUN apt-get update && apt-get install -y \
     software-properties-common \
     && add-apt-repository ppa:deadsnakes/ppa \
@@ -20,27 +20,32 @@ RUN apt-get update && apt-get install -y \
     libxext6 \
     && rm -rf /var/lib/apt/lists/*
 
-# 2. Установка pip и Python-зависимостей (кэшируется, пока не изменится requirements.txt)
-RUN curl -sS https://pypa.io | python3.13 && \
-    python3.13 -m pip install --no-cache-dir --upgrade pip setuptools wheel && \
-    python3.13 -m pip install --no-cache-dir runpod
+# Ставим pip именно для Python 3.13
+RUN curl -sS https://bootstrap.pypa.io/get-pip.py | python3.13
 
 COPY requirements.txt /app/requirements.txt
+
+# Обновляем инструменты сборки для Python 3.13
+RUN python3.13 -m pip install --no-cache-dir --upgrade pip setuptools wheel
+
+# Устанавливаем ваши зависимости в изолированную папку через Python 3.13
 RUN python3.13 -m pip install --no-cache-dir --target=/app/site-packages -r /app/requirements.txt
 
-# 3. Скачивание моделей (кэшируется, пока не изменится models_list.txt)
-COPY models_list.txt /app/models_list.txt
-RUN set -e; \
-    while IFS="|" read -r url bucket filename || [ -n "$url" ]; do \
-        if [ -n "$url" ] && [ -n "$filename" ]; then \
-            mkdir -p "${HF_HOME}/${bucket}" && \
-            echo "Downloading ${filename} to ${HF_HOME}/${bucket}/${filename}..." && \
-            curl -fL -o "${HF_HOME}/${bucket}/${filename}" "${url}"; \
-        fi; \
-    done < /app/models_list.txt
+# Ставим runpod глобально
+RUN python3.13 -m pip install --no-cache-dir runpod
 
-# 4. Копирование исходного кода в самом конце (меняется чаще всего)
+COPY models_list.txt /app/models_list.txt
+
+RUN while IFS="|" read -r url bucket filename; do \
+    if [ -n "$url" ] && [ -n "$filename" ]; then \
+        mkdir -p "${HF_HOME}/$bucket" \
+        echo "Downloading $filename to ${HF_HOME}/$bucket/$filename..." && \
+        curl -L -o "${HF_HOME}/$bucket/$filename" "$url"; \
+    fi; \
+  done < /app/models_list.txt
+
 COPY src /app/src
 COPY handler.py /app/handler.py
 
+# Важно: запускаем именно через python3.13
 CMD ["python3.13", "-u", "/app/handler.py"]
