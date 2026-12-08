@@ -5,6 +5,7 @@ from PIL.Image import Image
 import numpy as np
 
 from comfy_direct_runner import ComfyDirectRunner
+from core import Core
 from graph_builder import GraphBuilder
 from workflow import Workflow
 
@@ -12,7 +13,7 @@ class ComfyWorkflow (Workflow):
 	
 	g: GraphBuilder
 	
-	runner = ComfyDirectRunner ()
+	runner: ComfyDirectRunner
 	
 	async def reset_and_run (self, output_node_id: str) -> None:
 		
@@ -21,6 +22,12 @@ class ComfyWorkflow (Workflow):
 		"""
 		
 		await self.runner.run_graph (self.g.nodes, [output_node_id])
+	
+	def __init__ (self, core: Core):
+		
+		super ().__init__ (core)
+		
+		self.runner = ComfyDirectRunner (self.core)
 	
 	@abstractmethod
 	def set_image_metadata (self):

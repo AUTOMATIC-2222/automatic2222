@@ -18,8 +18,6 @@ optimizer.optimize (comfy.cli_args.args)
 
 from core import Core
 
-import comfy.model_management as mm
-
 # from jobs.image2caption import Image2Caption
 from jobs.image2image import Image2Image
 from jobs.image2pose import Image2Pose
@@ -32,7 +30,7 @@ async def handler (data) -> dict:
 	data = data['input']
 	
 	config = data['config']
-	print (config)
+	
 	core.init (
 		
 		device = config['device'],
@@ -56,12 +54,6 @@ async def handler (data) -> dict:
 		}
 	
 	)
-	
-	core.verbose (f'[GPU CHECK] VRAM state: {mm.vram_state}, UNet dtype: {mm.unet_dtype ()}')
-	core.verbose (f'[GPU CHECK] Доступно VRAM: {optimizer.available_vram:.2f} GB. Индекс нагрузки: {optimizer.weight_index}. Эффективный бюджет: {optimizer.effective_budget:.2f} GB')
-	
-	if optimizer.props:
-		core.verbose (f'[GPU CHECK] GPU: {optimizer.props.name} ({optimizer.total_vram_gb:.1f} GB, CC {optimizer.props.major}.{optimizer.props.minor})')
 	
 	jobs = {
 		
