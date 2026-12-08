@@ -83,18 +83,15 @@ class Optimizer:
 		self.props = torch.cuda.get_device_properties (0)
 		self.total_vram_gb = self.props.total_memory / (1024 ** 3)
 		
-		# Old cards (Pascal GTX 10xx, Maxwell, etc. with compute capability < 7.0)
-		# often have slow or buggy FP16 tensor cores, though FP16 still saves VRAM
-		if self.props.major < 7:
-			
-			args.fp16_unet = True
-			args.fp32_vae = True  # Prevents black images on GTX 1060/1070/1080
+		# UNet always runs in fast FP16
+		args.fp16_unet = True
 		
+		# SDXL / Illustrious VAE overflows in FP16 on ALL GPUs (causing black images).
+		# Use BF16 on Ampere/Ada/Hopper (CC >= 8.0) and FP32 on older cards (Turing/Pascal).
+		if self.props.major >= 8:
+			args.bf16_vae = True
 		else:
-			
-			args.force_fp16 = True
-			args.fp16_unet = True
-			args.fp16_vae = True
+			args.fp32_vae = True
 		
 		# Select VRAM management strategy based on physical VRAM size
 		

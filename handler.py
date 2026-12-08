@@ -10,11 +10,19 @@ import comfy.cli_args
 sys.path.insert (0, '/app/site-packages')
 sys.path.insert (0, '/app/src')
 
-from _optimizer import Optimizer
+from optimizer import Optimizer
 
 optimizer = Optimizer ()
 
 optimizer.optimize (comfy.cli_args.args)
+
+import _comfy.comfy.model_management as mm
+
+if optimizer.props:
+	print (f'[GPU CHECK] GPU: {optimizer.props.name} ({optimizer.total_vram_gb:.1f} GB, CC {optimizer.props.major}.{optimizer.props.minor})')
+
+print (f'[GPU CHECK] VRAM state: {mm.vram_state}, UNet dtype: {mm.unet_dtype ()}')
+print (f'[GPU CHECK] Доступно VRAM: {optimizer.available_vram:.2f} GB. Индекс нагрузки: {optimizer.weight_index}. Эффективный бюджет: {optimizer.effective_budget:.2f} GB')
 
 from core import Core
 

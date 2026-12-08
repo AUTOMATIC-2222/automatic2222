@@ -6,7 +6,7 @@ import torch
 import _comfy
 from _comfy import execution
 from _comfy.comfy.cli_args import args
-from _optimizer import Optimizer
+from optimizer import Optimizer
 from core import Core
 from dummy_server import DummyServer
 
@@ -20,11 +20,13 @@ class ComfyDirectRunner:
 		
 		optimizer.optimize (_comfy.comfy.cli_args.args)
 		
-		print (f'[GPU CHECK] VRAM state: {mm.vram_state}, UNet dtype: {mm.unet_dtype ()}')
-		print (f'[GPU CHECK] Доступно VRAM: {optimizer.available_vram:.2f} GB. Индекс нагрузки: {optimizer.weight_index}. Эффективный бюджет: {optimizer.effective_budget:.2f} GB')
+		print (core.config)
 		
 		if optimizer.props:
 			print (f'[GPU CHECK] GPU: {optimizer.props.name} ({optimizer.total_vram_gb:.1f} GB, CC {optimizer.props.major}.{optimizer.props.minor})')
+		
+		print (f'[GPU CHECK] VRAM state: {mm.vram_state}, UNet dtype: {mm.unet_dtype ()}')
+		print (f'[GPU CHECK] Доступно VRAM: {optimizer.available_vram:.2f} GB. Индекс нагрузки: {optimizer.weight_index}. Эффективный бюджет: {optimizer.effective_budget:.2f} GB')
 		
 		cache_ram = 0
 		cache_ram_inactive = 0
