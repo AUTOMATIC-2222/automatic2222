@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL.Image import Image
 
 import nodes as root_nodes
-from comfy_ui import nodes as pkg_nodes
+from _comfy import nodes as pkg_nodes
 from comfy_worflow import ComfyWorkflow
 
 from custom_nodes.return_mask_tuple import ReturnMaskTuple

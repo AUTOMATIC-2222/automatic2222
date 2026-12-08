@@ -3,14 +3,14 @@ import sys
 
 import runpod
 
-sys.path.insert (0, os.path.abspath ('src/comfy_ui'))
+sys.path.insert (0, os.path.abspath ('src/_comfy'))
 
 import comfy.cli_args
 
 sys.path.insert (0, '/app/site-packages')
 sys.path.insert (0, '/app/src')
 
-from Optimizer import Optimizer
+from optimizer import Optimizer
 
 optimizer = Optimizer ()
 
@@ -18,7 +18,7 @@ optimizer.optimize (comfy.cli_args.args)
 
 from core import Core
 
-import comfy_ui.comfy.model_management as mm
+import comfy.model_management as mm
 
 # from jobs.image2caption import Image2Caption
 from jobs.image2image import Image2Image
@@ -28,12 +28,6 @@ from jobs.text2image import Text2Image
 async def handler (data) -> dict:
 	
 	core = Core ()
-	
-	core.verbose (f"[GPU CHECK] VRAM state: {mm.vram_state}, UNet dtype: {mm.unet_dtype ()}")
-	core.verbose (f'[GPU CHECK] Доступно VRAM: {optimizer.available_vram:.2f} GB. Индекс нагрузки: {optimizer.weight_index}. Эффективный бюджет: {optimizer.effective_budget:.2f} GB')
-	
-	if optimizer.props:
-		core.verbose (f"[GPU CHECK] GPU: {optimizer.props.name} ({optimizer.total_vram_gb:.1f} GB, CC {optimizer.props.major}.{optimizer.props.minor}) ")
 	
 	data = data['input']
 	
@@ -62,6 +56,12 @@ async def handler (data) -> dict:
 		}
 	
 	)
+	
+	core.verbose (f"[GPU CHECK] VRAM state: {mm.vram_state}, UNet dtype: {mm.unet_dtype ()}")
+	core.verbose (f'[GPU CHECK] Доступно VRAM: {optimizer.available_vram:.2f} GB. Индекс нагрузки: {optimizer.weight_index}. Эффективный бюджет: {optimizer.effective_budget:.2f} GB')
+	
+	if optimizer.props:
+		core.verbose (f"[GPU CHECK] GPU: {optimizer.props.name} ({optimizer.total_vram_gb:.1f} GB, CC {optimizer.props.major}.{optimizer.props.minor}) ")
 	
 	jobs = {
 		
@@ -100,4 +100,4 @@ async def handler (data) -> dict:
 	return { 'status': 'error', 'message': 'Workflows not found', }
 	
 if __name__ == '__main__':
-	runpod.serverless.start ({ 'handler': handler })
+	runpod.serverless.start ({ 'handler': handler, })

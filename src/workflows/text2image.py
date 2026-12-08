@@ -7,9 +7,9 @@ from PIL.Image import Image
 from comfy_worflow import ComfyWorkflow
 
 import nodes as root_nodes
-from comfy_ui import nodes as pkg_nodes
+from _comfy import nodes as pkg_nodes
 import folder_paths as root_fp
-from comfy_ui import folder_paths as pkg_fp
+from _comfy import folder_paths as pkg_fp
 from custom_nodes.return_image_list import ReturnImageList
 
 class Text2Image (ComfyWorkflow):

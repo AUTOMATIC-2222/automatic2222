@@ -1,6 +1,6 @@
 import asyncio
 
-from comfy_ui.comfy_execution.server_protocol import ExecutionServer
+from _comfy.comfy_execution.server_protocol import ExecutionServer
 
 class DummyServer (ExecutionServer):
 	

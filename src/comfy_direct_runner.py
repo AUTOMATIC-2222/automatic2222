@@ -3,9 +3,9 @@ import uuid
 
 import torch
 
-from comfy_ui import execution
-from comfy_ui.comfy import model_management
-from comfy_ui.comfy.cli_args import args
+from _comfy import execution
+from _comfy.comfy import model_management
+from _comfy.comfy.cli_args import args
 from dummy_server import DummyServer
 
 class ComfyDirectRunner:
