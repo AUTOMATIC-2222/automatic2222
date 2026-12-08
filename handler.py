@@ -3,18 +3,18 @@ import sys
 
 import runpod
 
-from Optimizer import Optimizer
-
 sys.path.insert (0, os.path.abspath ('src/comfy_ui'))
 
 import comfy.cli_args
 
+sys.path.insert (0, '/app/site-packages')
+sys.path.insert (0, '/app/src')
+
+from Optimizer import Optimizer
+
 optimizer = Optimizer ()
 
 optimizer.optimize (comfy.cli_args.args)
-
-sys.path.insert (0, '/app/site-packages')
-sys.path.insert (0, '/app/src')
 
 from core import Core
 
