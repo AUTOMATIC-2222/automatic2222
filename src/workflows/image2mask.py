@@ -19,8 +19,6 @@ class Image2Mask (ComfyWorkflow):
 			
 		}
 		
-		self.core.verbose ('Generating mask...')
-		
 		self.init (data)
 		
 		for mod in (root_nodes, pkg_nodes):

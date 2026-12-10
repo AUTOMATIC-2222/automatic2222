@@ -1,8 +1,12 @@
 from contextlib import contextmanager
 from datetime import datetime
+import gc
 import os
 import random
 import re
+from typing import List
+
+import torch
 
 from modules.s3_client import S3Client
 
@@ -27,13 +31,55 @@ class Core:
 	
 	s3_client: S3Client
 	
+	available_vram: float = 0
+	effective_budget: float = 0
+	weight_index: float = 0
+	
+	props = None
+	total_vram_gb = 0
+	
+	device: List[str] = []
+	
 	def init (self, **config):
 		
 		for key, value in self.config.items ():
 			self.config[key] = config.get (key, value)
 		
-		self.s3_client = S3Client (self.config['downloader']['s3'])
+		self.device = self.config['device'].split (':')
 		
+		if len (self.device) == 1:
+			self.device.append (str (0))
+		
+		if torch.cuda.is_available () or (hasattr (torch.backends, "mps") and torch.backends.mps.is_available ()):
+			
+			# NVIDIA CUDA GPU — inspect VRAM capacity and compute capability
+			self.props = torch.cuda.get_device_properties (self.device[1])
+			self.total_vram_gb = self.props.total_memory / (1024 ** 3)
+		
+		# Получаем реально доступную чистую память перед генерацией
+		self.available_vram = self.get_free_vram_gb ()
+		
+		# Выбираем стратегию на основе (Доступная Память минус Нагрузка Фичей)
+		self.effective_budget = self.available_vram - (self.weight_index * 0.8)
+		
+		self.s3_client = S3Client (self.config['downloader']['s3'])
+	
+	def get_free_vram_gb (self) -> float:
+		
+		"""
+		Возвращает РЕАЛЬНО свободную память в данный момент, а не общую.
+		"""
+		
+		if not self.props:
+			return 0.0
+		
+		torch.cuda.empty_cache ()
+		gc.collect ()
+		
+		allocated_mem = torch.cuda.memory_allocated (self.device[1])
+		
+		return (self.props.total_memory - allocated_mem) / (1024 ** 3)
+	
 	def random_line (self, file: str) -> str:
 		
 		file = open (file, 'rb')

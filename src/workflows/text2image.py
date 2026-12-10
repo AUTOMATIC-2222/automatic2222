@@ -160,8 +160,6 @@ class Text2Image (ComfyWorkflow):
 		
 		self.init (data)
 		
-		self.core.verbose ('Generating images...')
-		
 		for mod in (root_nodes, pkg_nodes):
 			
 			mod.NODE_CLASS_MAPPINGS.update ({

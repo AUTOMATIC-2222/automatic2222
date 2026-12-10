@@ -10,21 +10,13 @@ import comfy.cli_args
 sys.path.insert (0, '/app/site-packages')
 sys.path.insert (0, '/app/src')
 
-from optimizer import Optimizer
-
-optimizer = Optimizer ()
-
-optimizer.optimize (comfy.cli_args.args)
-
-import _comfy.comfy.model_management as mm
-
-if optimizer.props:
-	print (f'[GPU CHECK] GPU: {optimizer.props.name} ({optimizer.total_vram_gb:.1f} GB, CC {optimizer.props.major}.{optimizer.props.minor})')
-
-print (f'[GPU CHECK] VRAM state: {mm.vram_state}, UNet dtype: {mm.unet_dtype ()}')
-print (f'[GPU CHECK] Доступно VRAM: {optimizer.available_vram:.2f} GB. Индекс нагрузки: {optimizer.weight_index}. Эффективный бюджет: {optimizer.effective_budget:.2f} GB')
-
 from core import Core
+
+core = Core ()
+
+comfy.cli_args.args.cpu = not core.props
+
+import comfy.model_management as mm
 
 # from jobs.image2caption import Image2Caption
 from jobs.image2image import Image2Image
@@ -32,8 +24,6 @@ from jobs.image2pose import Image2Pose
 from jobs.text2image import Text2Image
 
 async def handler (data) -> dict:
-	
-	core = Core ()
 	
 	data = data['input']
 	
@@ -62,6 +52,12 @@ async def handler (data) -> dict:
 		}
 	
 	)
+	
+	if core.props:
+		core.verbose (f'[GPU CHECK] GPU: {core.props.name} ({core.total_vram_gb:.1f} GB, CC {core.props.major}.{core.props.minor})')
+	
+	core.verbose (f'[GPU CHECK] VRAM state: {mm.vram_state}, UNet dtype: {mm.unet_dtype ()}')
+	core.verbose (f'[GPU CHECK] Доступно VRAM: {core.available_vram:.2f} GB. Индекс нагрузки: {core.weight_index}. Эффективный бюджет: {core.effective_budget:.2f} GB')
 	
 	jobs = {
 		
@@ -93,11 +89,11 @@ async def handler (data) -> dict:
 						'status': 'error',
 						'message': f'Tasks not found for workflow {workflow}',
 					}
-				
+			
 			else:
 				return { 'status': 'error', 'message': f'Workflow {workflow} not found', }
 	
 	return { 'status': 'error', 'message': 'Workflows not found', }
-	
+
 if __name__ == '__main__':
 	runpod.serverless.start ({ 'handler': handler, })
